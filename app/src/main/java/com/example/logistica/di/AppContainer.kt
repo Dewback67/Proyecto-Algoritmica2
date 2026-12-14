@@ -1,0 +1,43 @@
+package com.example.logistica.di
+
+import com.example.logistica.feature.connectivity.data.ConnectivityRepositoryImpl
+import com.example.logistica.feature.connectivity.domain.ConnectivityRepository
+import com.example.logistica.feature.connectivity.domain.GetConnectivityStatusUseCase
+import com.example.logistica.feature.delivery.data.DeliveryRepositoryImpl
+import com.example.logistica.feature.delivery.domain.DeliveryRepository
+import com.example.logistica.feature.delivery.domain.GetDeliveriesUseCase
+import com.example.logistica.feature.routing.data.RoutingRepositoryImpl
+import com.example.logistica.feature.routing.domain.RoutingRepository
+import com.example.logistica.feature.routing.domain.GetRoutesUseCase
+
+interface AppContainer {
+    val connectivityRepository: ConnectivityRepository
+    val routingRepository: RoutingRepository
+    val deliveryRepository: DeliveryRepository
+
+    val getConnectivityStatusUseCase: GetConnectivityStatusUseCase
+    val getRoutesUseCase: GetRoutesUseCase
+    val getDeliveriesUseCase: GetDeliveriesUseCase
+}
+
+class DefaultAppContainer : AppContainer {
+    override val connectivityRepository: ConnectivityRepository by lazy {
+        ConnectivityRepositoryImpl()
+    }
+    override val routingRepository: RoutingRepository by lazy {
+        RoutingRepositoryImpl()
+    }
+    override val deliveryRepository: DeliveryRepository by lazy {
+        DeliveryRepositoryImpl()
+    }
+
+    override val getConnectivityStatusUseCase: GetConnectivityStatusUseCase by lazy {
+        GetConnectivityStatusUseCase(connectivityRepository)
+    }
+    override val getRoutesUseCase: GetRoutesUseCase by lazy {
+        GetRoutesUseCase(routingRepository)
+    }
+    override val getDeliveriesUseCase: GetDeliveriesUseCase by lazy {
+        GetDeliveriesUseCase(deliveryRepository)
+    }
+}
