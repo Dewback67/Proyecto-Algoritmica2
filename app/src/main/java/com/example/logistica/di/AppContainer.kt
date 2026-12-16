@@ -1,6 +1,7 @@
 package com.example.logistica.di
 
 import com.example.logistica.core.data.ZonesRepositoryImpl
+import com.example.logistica.core.domain.ShortestPathFinder
 import com.example.logistica.core.domain.ZonesRepository
 import com.example.logistica.feature.connectivity.data.ConnectivityRepositoryImpl
 import com.example.logistica.feature.connectivity.domain.AnalyzeConnectivityUseCase
@@ -10,6 +11,7 @@ import com.example.logistica.feature.delivery.data.DeliveryRepositoryImpl
 import com.example.logistica.feature.delivery.domain.DeliveryRepository
 import com.example.logistica.feature.delivery.domain.GetDeliveriesUseCase
 import com.example.logistica.feature.routing.data.RoutingRepositoryImpl
+import com.example.logistica.feature.routing.domain.DijkstraShortestPathFinder
 import com.example.logistica.feature.routing.domain.RoutingRepository
 import com.example.logistica.feature.routing.domain.GetRoutesUseCase
 
@@ -23,6 +25,7 @@ interface AppContainer {
     val analyzeConnectivityUseCase: AnalyzeConnectivityUseCase
     val getRoutesUseCase: GetRoutesUseCase
     val getDeliveriesUseCase: GetDeliveriesUseCase
+    val shortestPathFinder: ShortestPathFinder
 }
 
 class DefaultAppContainer : AppContainer {
@@ -50,5 +53,8 @@ class DefaultAppContainer : AppContainer {
     }
     override val getDeliveriesUseCase: GetDeliveriesUseCase by lazy {
         GetDeliveriesUseCase(deliveryRepository)
+    }
+    override val shortestPathFinder: ShortestPathFinder by lazy {
+        DijkstraShortestPathFinder()
     }
 }

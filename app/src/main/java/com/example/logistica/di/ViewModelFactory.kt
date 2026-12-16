@@ -19,7 +19,10 @@ class ViewModelFactory(
                 ) as T
             }
             modelClass.isAssignableFrom(RoutingViewModel::class.java) -> {
-                RoutingViewModel(appContainer.getRoutesUseCase) as T
+                RoutingViewModel(
+                    appContainer.zonesRepository,
+                    appContainer.shortestPathFinder
+                ) as T
             }
             modelClass.isAssignableFrom(DeliveryViewModel::class.java) -> {
                 DeliveryViewModel(appContainer.getDeliveriesUseCase) as T
