@@ -1,6 +1,20 @@
 package com.example.logistica.feature.delivery.ui
 
+import com.example.logistica.core.domain.CityGraph
+import com.example.logistica.feature.delivery.domain.TspRoute
+
+enum class TspMethod {
+    NEAREST_NEIGHBOR, BRUTE_FORCE
+}
+
 data class DeliveryState(
-    val deliveries: List<String> = emptyList(),
-    val totalDeliveries: Int = 0
+    val graph: CityGraph,
+    val depotId: Int = 1,
+    val selectedStopIds: Set<Int> = emptySet(),
+    val method: TspMethod = TspMethod.NEAREST_NEIGHBOR,
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+    val tspRoute: TspRoute? = null,
+    val highlightedRoads: Set<Pair<Int, Int>> = emptySet(),
+    val highlightedZoneIds: Set<Int> = emptySet()
 )

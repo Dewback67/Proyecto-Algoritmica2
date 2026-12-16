@@ -25,7 +25,12 @@ class ViewModelFactory(
                 ) as T
             }
             modelClass.isAssignableFrom(DeliveryViewModel::class.java) -> {
-                DeliveryViewModel(appContainer.getDeliveriesUseCase) as T
+                DeliveryViewModel(
+                    appContainer.zonesRepository,
+                    appContainer.shortestPathFinder,
+                    appContainer.nearestNeighborSolver,
+                    appContainer.bruteForceSolver
+                ) as T
             }
             else -> throw IllegalArgumentException("Clase ViewModel desconocida: ${modelClass.name}")
         }

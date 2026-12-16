@@ -8,8 +8,10 @@ import com.example.logistica.feature.connectivity.domain.AnalyzeConnectivityUseC
 import com.example.logistica.feature.connectivity.domain.ConnectivityRepository
 import com.example.logistica.feature.connectivity.domain.GetConnectivityStatusUseCase
 import com.example.logistica.feature.delivery.data.DeliveryRepositoryImpl
+import com.example.logistica.feature.delivery.domain.BruteForceSolver
 import com.example.logistica.feature.delivery.domain.DeliveryRepository
 import com.example.logistica.feature.delivery.domain.GetDeliveriesUseCase
+import com.example.logistica.feature.delivery.domain.NearestNeighborSolver
 import com.example.logistica.feature.routing.data.RoutingRepositoryImpl
 import com.example.logistica.feature.routing.domain.DijkstraShortestPathFinder
 import com.example.logistica.feature.routing.domain.RoutingRepository
@@ -26,6 +28,8 @@ interface AppContainer {
     val getRoutesUseCase: GetRoutesUseCase
     val getDeliveriesUseCase: GetDeliveriesUseCase
     val shortestPathFinder: ShortestPathFinder
+    val nearestNeighborSolver: NearestNeighborSolver
+    val bruteForceSolver: BruteForceSolver
 }
 
 class DefaultAppContainer : AppContainer {
@@ -56,5 +60,11 @@ class DefaultAppContainer : AppContainer {
     }
     override val shortestPathFinder: ShortestPathFinder by lazy {
         DijkstraShortestPathFinder()
+    }
+    override val nearestNeighborSolver: NearestNeighborSolver by lazy {
+        NearestNeighborSolver()
+    }
+    override val bruteForceSolver: BruteForceSolver by lazy {
+        BruteForceSolver()
     }
 }
