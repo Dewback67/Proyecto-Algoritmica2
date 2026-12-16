@@ -1,5 +1,7 @@
 package com.example.logistica.di
 
+import com.example.logistica.core.data.ZonesRepositoryImpl
+import com.example.logistica.core.domain.ZonesRepository
 import com.example.logistica.feature.connectivity.data.ConnectivityRepositoryImpl
 import com.example.logistica.feature.connectivity.domain.ConnectivityRepository
 import com.example.logistica.feature.connectivity.domain.GetConnectivityStatusUseCase
@@ -11,6 +13,7 @@ import com.example.logistica.feature.routing.domain.RoutingRepository
 import com.example.logistica.feature.routing.domain.GetRoutesUseCase
 
 interface AppContainer {
+    val zonesRepository: ZonesRepository
     val connectivityRepository: ConnectivityRepository
     val routingRepository: RoutingRepository
     val deliveryRepository: DeliveryRepository
@@ -21,6 +24,9 @@ interface AppContainer {
 }
 
 class DefaultAppContainer : AppContainer {
+    override val zonesRepository: ZonesRepository by lazy {
+        ZonesRepositoryImpl()
+    }
     override val connectivityRepository: ConnectivityRepository by lazy {
         ConnectivityRepositoryImpl()
     }
