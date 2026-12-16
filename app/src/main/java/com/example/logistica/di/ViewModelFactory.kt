@@ -13,7 +13,10 @@ class ViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(ConnectivityViewModel::class.java) -> {
-                ConnectivityViewModel(appContainer.getConnectivityStatusUseCase) as T
+                ConnectivityViewModel(
+                    appContainer.zonesRepository,
+                    appContainer.analyzeConnectivityUseCase
+                ) as T
             }
             modelClass.isAssignableFrom(RoutingViewModel::class.java) -> {
                 RoutingViewModel(appContainer.getRoutesUseCase) as T
