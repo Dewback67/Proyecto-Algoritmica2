@@ -9,8 +9,8 @@ enum class SelectionMode {
 
 data class RoutingState(
     val graph: CityGraph,
-    val originZoneId: Int? = null,
-    val destinationZoneId: Int? = null,
+    val originZoneId: Int? = 1,
+    val destinationZoneId: Int? = 11,
     val selectionMode: SelectionMode = SelectionMode.ORIGIN,
     val isCalculated: Boolean = false,
     val pathResult: PathResult? = null,

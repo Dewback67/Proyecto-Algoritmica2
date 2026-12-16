@@ -33,24 +33,23 @@ class BruteForceSolver : TspSolver {
             )
         )
 
-        var bestRoute: List<Int>? = null
+        var bestStopsSequence: List<Int>? = null
         var minKm = Double.POSITIVE_INFINITY
 
-        // Generar permutaciones de las paradas
         val permutations = permute(stopIds)
 
         for (perm in permutations) {
-            val currentRoute = mutableListOf<Int>()
-            currentRoute.add(depotId)
-            currentRoute.addAll(perm)
-            currentRoute.add(depotId)
+            val currentRouteStops = mutableListOf<Int>()
+            currentRouteStops.add(depotId)
+            currentRouteStops.addAll(perm)
+            currentRouteStops.add(depotId)
 
             var routeKm = 0.0
             var isValid = true
 
-            for (i in 0 until currentRoute.size - 1) {
-                val from = currentRoute[i]
-                val to = currentRoute[i + 1]
+            for (i in 0 until currentRouteStops.size - 1) {
+                val from = currentRouteStops[i]
+                val to = currentRouteStops[i + 1]
                 val d = distances.getDistance(from, to)
                 if (d == Double.POSITIVE_INFINITY) {
                     isValid = false
@@ -61,31 +60,43 @@ class BruteForceSolver : TspSolver {
 
             if (isValid && routeKm < minKm) {
                 minKm = routeKm
-                bestRoute = currentRoute.toList()
+                bestStopsSequence = currentRouteStops.toList()
+
+                // Expandir la secuencia para la representación de resaltados en el mapa
+                val fullPath = mutableListOf<Int>()
+                val fullRoads = mutableSetOf<Pair<Int, Int>>()
+                fullPath.add(depotId)
+
+                for (i in 0 until currentRouteStops.size - 1) {
+                    val from = currentRouteStops[i]
+                    val to = currentRouteStops[i + 1]
+                    val segmentPath = distances.getPath(from, to) ?: listOf(from, to)
+                    if (segmentPath.size > 1) {
+                        fullPath.addAll(segmentPath.drop(1))
+                    }
+                    fullRoads.addAll(segmentPath.zipWithNext())
+                }
 
                 val minStr = String.format(Locale.US, "%.1f", minKm)
                 steps.add(
                     AlgorithmStep(
-                        description = "¡Nueva mejor ruta encontrada! Distancia total: $minStr km [Secuencia: ${bestRoute.joinToString(" -> ")}].",
-                        highlightedZoneIds = bestRoute.toSet(),
-                        highlightedRoads = bestRoute.zipWithNext().toSet()
+                        description = "¡Nueva mejor ruta encontrada! Distancia total: $minStr km [Secuencia: ${bestStopsSequence.joinToString(" -> ")}].",
+                        highlightedZoneIds = fullPath.toSet(),
+                        highlightedRoads = fullRoads
                     )
                 )
             }
         }
 
-        val finalRoute = bestRoute ?: listOf(depotId, depotId)
+        val finalStops = bestStopsSequence ?: listOf(depotId, depotId)
         val finalKm = if (minKm == Double.POSITIVE_INFINITY) 0.0 else minKm
 
         return AlgorithmResult(
-            result = TspRoute(orderedZoneIds = finalRoute, totalKm = finalKm),
+            result = TspRoute(orderedZoneIds = finalStops, totalKm = finalKm),
             steps = steps
         )
     }
 
-    /**
-     * Función auxiliar para generar todas las permutaciones posibles de una lista.
-     */
     private fun <T> permute(list: List<T>): List<List<T>> {
         if (list.isEmpty()) return listOf(emptyList())
         val result = mutableListOf<List<T>>()

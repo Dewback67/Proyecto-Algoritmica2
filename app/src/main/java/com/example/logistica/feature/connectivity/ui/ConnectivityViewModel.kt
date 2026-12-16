@@ -58,6 +58,7 @@ class ConnectivityViewModel(
             currentBlocked.add(roadPair)
         }
         _uiState.update { it.copy(blockedRoads = currentBlocked) }
+        analyzeConnectivity()
     }
 
     fun analyzeConnectivity() {
@@ -83,30 +84,32 @@ class ConnectivityViewModel(
         _uiState.update { it.copy(selectedZoneId = zoneId) }
     }
 
-    private val colorPalette = listOf(
-        Color(0xFFE53935), // Red
-        Color(0xFF1E88E5), // Blue
-        Color(0xFF43A047), // Green
-        Color(0xFFFB8C00), // Orange
-        Color(0xFF8E24AA), // Purple
-        Color(0xFF00ACC1), // Cyan
-        Color(0xFFD81B60), // Pink
-        Color(0xFF7CB342), // Light Green
-        Color(0xFFF4511E), // Deep Orange
-        Color(0xFF3949AB), // Indigo
-        Color(0xFF00897B), // Teal
-        Color(0xFF6D4C41)  // Brown
-    )
-
     private fun assignColorsToGroups(zoneGroups: Map<Int, Int>, graph: CityGraph): Map<Int, Color> {
         if (zoneGroups.isEmpty()) return emptyMap()
         val distinctRoots = zoneGroups.values.distinct()
         val rootColorMap = mutableMapOf<Int, Color>()
         distinctRoots.forEachIndexed { index, rootId ->
-            rootColorMap[rootId] = colorPalette[index % colorPalette.size]
+            rootColorMap[rootId] = COLOR_PALETTE[index % COLOR_PALETTE.size]
         }
         return zoneGroups.mapValues { (_, rootId) ->
             rootColorMap[rootId] ?: Color.Gray
         }
+    }
+
+    companion object {
+        private val COLOR_PALETTE = listOf(
+            Color(0xFFE53935), // Red
+            Color(0xFF1E88E5), // Blue
+            Color(0xFF43A047), // Green
+            Color(0xFFFB8C00), // Orange
+            Color(0xFF8E24AA), // Purple
+            Color(0xFF00ACC1), // Cyan
+            Color(0xFFD81B60), // Pink
+            Color(0xFF7CB342), // Light Green
+            Color(0xFFF4511E), // Deep Orange
+            Color(0xFF3949AB), // Indigo
+            Color(0xFF00897B), // Teal
+            Color(0xFF6D4C41)  // Brown
+        )
     }
 }

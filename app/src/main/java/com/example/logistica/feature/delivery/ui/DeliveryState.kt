@@ -10,7 +10,7 @@ enum class TspMethod {
 data class DeliveryState(
     val graph: CityGraph,
     val depotId: Int = 1,
-    val selectedStopIds: Set<Int> = emptySet(),
+    val selectedStopIds: Set<Int> = setOf(3, 11, 15),
     val method: TspMethod = TspMethod.NEAREST_NEIGHBOR,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,

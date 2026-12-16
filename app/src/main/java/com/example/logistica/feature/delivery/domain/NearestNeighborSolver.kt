@@ -53,14 +53,17 @@ class NearestNeighborSolver : TspSolver {
             current = nearest
             visitedOrder.add(current)
 
+            // Obtener camino detallado entre prev y current en el grafo para iluminación en mapa
+            val segmentPath = distances.getPath(prev, current) ?: listOf(prev, current)
+            val segmentRoads = segmentPath.zipWithNext().toSet()
             val distStr = String.format(Locale.US, "%.1f", segmentKm)
             val totalStr = String.format(Locale.US, "%.1f", totalKm)
 
             steps.add(
                 AlgorithmStep(
                     description = "Moviéndose de Zona $prev a Zona $current (Distancia: $distStr km). Distancia acumulada: $totalStr km.",
-                    highlightedZoneIds = setOf(prev, current),
-                    highlightedRoads = setOf(prev to current)
+                    highlightedZoneIds = segmentPath.toSet(),
+                    highlightedRoads = segmentRoads
                 )
             )
         }
@@ -70,14 +73,16 @@ class NearestNeighborSolver : TspSolver {
         totalKm += returnDist
         visitedOrder.add(depotId)
 
+        val returnPath = distances.getPath(current, depotId) ?: listOf(current, depotId)
+        val returnRoads = returnPath.zipWithNext().toSet()
         val returnStr = String.format(Locale.US, "%.1f", returnDist)
         val finalStr = String.format(Locale.US, "%.1f", totalKm)
 
         steps.add(
             AlgorithmStep(
                 description = "Regresando de Zona $current al depósito ($depotId) (Distancia: $returnStr km). Ruta finalizada con total de $finalStr km.",
-                highlightedZoneIds = setOf(current, depotId),
-                highlightedRoads = setOf(current to depotId)
+                highlightedZoneIds = returnPath.toSet(),
+                highlightedRoads = returnRoads
             )
         )
 

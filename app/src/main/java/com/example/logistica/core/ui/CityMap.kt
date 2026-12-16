@@ -84,7 +84,7 @@ fun CityMap(
                 }
             }
 
-            // 2. Dibujar la ruta principal como polílinea
+            // 2. Dibujar la ruta principal como polílinea continua
             if (routeZoneIds.size >= 2) {
                 val routePoints = routeZoneIds.mapNotNull { zoneMap[it] }.map { GeoPoint(it.lat, it.lon) }
                 if (routePoints.size >= 2) {
@@ -99,22 +99,22 @@ fun CityMap(
 
             // 3. Dibujar marcadores por cada zona
             zones.forEach { zone ->
+                val customColor = zoneColors[zone.id]
+                val isSelected = zone.id in selectedZoneIds
+
+                val defaultColorInt = when {
+                    customColor != null -> customColor.toArgb()
+                    isSelected -> android.graphics.Color.parseColor("#FFD600") // Amarillo Selección
+                    zone.isWarehouse -> android.graphics.Color.parseColor("#D50000") // Rojo Almacén
+                    else -> android.graphics.Color.parseColor("#00C853") // Verde Zona Normal
+                }
+
                 val marker = Marker(mapView).apply {
                     position = GeoPoint(zone.lat, zone.lon)
                     title = zone.name
                     snippet = if (zone.isWarehouse) "Almacén Central" else "Zona ID: ${zone.id}"
                     subDescription = if (zone.isWarehouse) "Punto Principal de Distribución" else null
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-
-                    val customColor = zoneColors[zone.id]
-                    val isSelected = zone.id in selectedZoneIds
-
-                    val defaultColorInt = when {
-                        zone.isWarehouse -> android.graphics.Color.parseColor("#D50000") // Rojo Almacén
-                        isSelected -> android.graphics.Color.parseColor("#FFD600") // Amarillo Selección
-                        customColor != null -> customColor.toArgb()
-                        else -> android.graphics.Color.parseColor("#00C853") // Verde Zona Normal
-                    }
 
                     icon = createMarkerIcon(
                         context = mapView.context,
@@ -129,7 +129,12 @@ fun CityMap(
                         true
                     }
                 }
+
                 mapView.overlays.add(marker)
+
+                if (isSelected) {
+                    marker.showInfoWindow()
+                }
             }
 
             mapView.invalidate()
