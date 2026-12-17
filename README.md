@@ -18,8 +18,9 @@ La distribución de mercancías y la gestión de flotas en una ciudad con topogr
 | :--- | :--- |
 | **Union-Find (Disjoint-Set)** | Pestaña **Conectividad**: Analiza los componentes conexos de la red vial, detecta el impacto de bloqueos de calles en tiempo real y cuantifica zonas aisladas. |
 | **Algoritmo de Dijkstra** | Pestaña **Rutas**: Calcula la ruta más corta entre cualquier zona de origen y destino, evitando vías bloqueadas y simulando el avance paso a paso. |
-| **Vecino Más Cercano (Heurístico TSP)** | Pestaña **Reparto**: Resuelve de forma rápida y eficiente rutas de reparto para múltiples clientes (2 a 8 paradas). |
-| **Fuerza Bruta (Exacto TSP)** | Pestaña **Reparto**: Encuentra la ruta de reparto óptima absoluta evaluando todas las permutaciones posibles (hasta 8 paradas). |
+| **Programación Dinámica (DP - Held-Karp)** | Pestaña **Reparto**: Encuentra la ruta de reparto óptima absoluta mediante el algoritmo de Held-Karp con bitmasking ($O(N^2 \cdot 2^N)$), memorizando subproblemas para alta eficiencia. |
+| **Vecino Más Cercano (Heurístico TSP)** | Pestaña **Reparto**: Resuelve de forma rápida y voraz rutas de reparto para múltiples clientes (2 a 8 paradas). |
+| **Fuerza Bruta (Exacto TSP)** | Pestaña **Reparto**: Evalúa todas las permutaciones posibles como referencia comparativa. |
 
 ---
 
@@ -37,16 +38,16 @@ com.example.logistica/
 ├── feature/
 │   ├── connectivity/ # Análisis de red vial (UnionFind, AnalyzeConnectivityUseCase)
 │   ├── routing/      # Planificación de rutas (DijkstraShortestPathFinder)
-│   └── delivery/     # Optimización de reparto (DistanceMatrix, NearestNeighborSolver, BruteForceSolver)
+│   └── delivery/     # Optimización de reparto (DistanceMatrix, DpTspSolver, NearestNeighborSolver, BruteForceSolver)
 └── di/              # Inyección de dependencias (AppContainer, ViewModelFactory)
 ```
 
 ---
 
 ## ⚙️ Características Técnicas Clave
-- **Estado Sobreviviente**: Los ViewModels gestionan el estado mediante `StateFlow` y las operaciones pesadas (como la construcción de la `DistanceMatrix`) se ejecutan en hilos secundarios (`Dispatchers.Default`) para evitar bloqueos en la interfaz de usuario (`UI Thread`).
+- **Estado Sobreviviente**: Los ViewModels gestionan el estado mediante `StateFlow` y las operaciones pesadas (como la construcción de la `DistanceMatrix` y el DP Held-Karp) se ejecutan en hilos secundarios (`Dispatchers.Default`) para evitar bloqueos en la interfaz de usuario (`UI Thread`).
 - **Mapas Interactivos**: Integración con **OSMDroid** (`CityMap`) para visualización geográfica de zonas, marcadores y trazado de polílines de rutas.
-- **Reproducción Paso a Paso**: `StepPlayer` y `StepControls` permiten inspeccionar visualmente la ejecución de los algoritmos (nodos visitados, aristas relajadas y uniones de conjuntos).
+- **Reproducción Paso a Paso**: `StepPlayer` y `StepControls` permiten inspeccionar visualmente la ejecución de los algoritmos (nodos visitados, aristas relajadas y transiciones de estados DP).
 
 ---
 
@@ -56,6 +57,7 @@ com.example.logistica/
 | :--- | :--- | :--- | :--- |
 | **Union-Find** | $O(N \cdot \alpha(N))$ | $O(N)$ | Casi lineal gracias a la compresión de caminos y unión por rango. |
 | **Dijkstra** | $O((V + E) \log V)$ | $O(V + E)$ | Eficiente con cola de prioridad (`PriorityQueue`) para grafos dispersos. |
+| **Programación Dinámica (Held-Karp)** | $O(N^2 \cdot 2^N)$ | $O(N \cdot 2^N)$ | Algoritmo exacto óptimo mediante máscaras de bits y memorización de subconjuntos. |
 | **Vecino Más Cercano** | $O(N^2)$ | $O(N)$ | Heurística voraz (*greedy*) sobre $N$ paradas de entrega. |
 | **Fuerza Bruta TSP** | $O(N!)$ | $O(N)$ | Explora $N!$ permutaciones (restringido a $\le 8$ paradas por rendimiento). |
 
@@ -75,4 +77,4 @@ com.example.logistica/
    - Ejecuta la aplicación utilizando la tarea Gradle `app:assembleDebug` o haciendo clic en el botón **Run** ▶️ en Android Studio.
 
 3. **Ejecutar Pruebas Unitarias**:
-   - Ejecuta la tarea Gradle `app:testDebugUnitTest` para verificar todas las pruebas automatizadas (Dijkstra, Union-Find y Solvers TSP).
+   - Ejecuta la tarea Gradle `app:testDebugUnitTest` para verificar todas las pruebas automatizadas (Dijkstra, Union-Find y Solvers TSP con DP).

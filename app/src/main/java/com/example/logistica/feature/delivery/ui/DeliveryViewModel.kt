@@ -8,6 +8,7 @@ import com.example.logistica.core.domain.ZonesRepository
 import com.example.logistica.core.ui.StepPlayer
 import com.example.logistica.feature.delivery.domain.BruteForceSolver
 import com.example.logistica.feature.delivery.domain.DistanceMatrix
+import com.example.logistica.feature.delivery.domain.DpTspSolver
 import com.example.logistica.feature.delivery.domain.NearestNeighborSolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +22,7 @@ class DeliveryViewModel(
     zonesRepository: ZonesRepository,
     private val shortestPathFinder: ShortestPathFinder,
     private val nearestNeighborSolver: NearestNeighborSolver,
+    private val dpTspSolver: DpTspSolver,
     private val bruteForceSolver: BruteForceSolver
 ) : ViewModel() {
 
@@ -91,10 +93,10 @@ class DeliveryViewModel(
                     DistanceMatrix.create(graph, listOf(state.depotId) + stopIds, shortestPathFinder)
                 }
 
-                val solver = if (state.method == TspMethod.NEAREST_NEIGHBOR) {
-                    nearestNeighborSolver
-                } else {
-                    bruteForceSolver
+                val solver = when (state.method) {
+                    TspMethod.NEAREST_NEIGHBOR -> nearestNeighborSolver
+                    TspMethod.DYNAMIC_PROGRAMMING -> dpTspSolver
+                    TspMethod.BRUTE_FORCE -> bruteForceSolver
                 }
 
                 val analysis = solver.solve(state.depotId, stopIds, distanceMatrix)

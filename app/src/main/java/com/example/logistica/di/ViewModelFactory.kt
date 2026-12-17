@@ -29,6 +29,7 @@ class ViewModelFactory(
                     appContainer.zonesRepository,
                     appContainer.shortestPathFinder,
                     appContainer.nearestNeighborSolver,
+                    appContainer.dpTspSolver,
                     appContainer.bruteForceSolver
                 ) as T
             }

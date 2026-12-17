@@ -64,10 +64,15 @@ fun DeliveryScreen(
                 // Selector de Método TSP
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Método:", style = MaterialTheme.typography.bodySmall)
+                    FilterChip(
+                        selected = state.method == TspMethod.DYNAMIC_PROGRAMMING,
+                        onClick = { viewModel.setMethod(TspMethod.DYNAMIC_PROGRAMMING) },
+                        label = { Text("Prog. Dinámica (DP)") }
+                    )
                     FilterChip(
                         selected = state.method == TspMethod.NEAREST_NEIGHBOR,
                         onClick = { viewModel.setMethod(TspMethod.NEAREST_NEIGHBOR) },
@@ -76,7 +81,7 @@ fun DeliveryScreen(
                     FilterChip(
                         selected = state.method == TspMethod.BRUTE_FORCE,
                         onClick = { viewModel.setMethod(TspMethod.BRUTE_FORCE) },
-                        label = { Text("Exacto (Fuerza Bruta)") }
+                        label = { Text("Fuerza Bruta") }
                     )
                 }
 
