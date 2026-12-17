@@ -22,7 +22,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.example.logistica.core.ui.CityMap
 import com.example.logistica.core.ui.StepControls
 
@@ -39,10 +41,11 @@ fun ConnectivityScreen(
             .fillMaxSize()
             .padding(8.dp)
     ) {
-        // Top Card: Summary & Analyze Button
+        // Top Card: Summary & Analyze Button (zIndex 1f guarantees rendering above native MapView)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
+                .zIndex(1f)
                 .padding(bottom = 8.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
@@ -72,11 +75,12 @@ fun ConnectivityScreen(
             }
         }
 
-        // City Map
+        // City Map (clipToBounds keeps native MapView strictly inside this container)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(240.dp)
+                .height(220.dp)
+                .clipToBounds()
         ) {
             CityMap(
                 zones = state.graph.zones,

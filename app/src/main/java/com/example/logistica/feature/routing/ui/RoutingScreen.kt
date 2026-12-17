@@ -28,8 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.example.logistica.core.ui.CityMap
 import com.example.logistica.core.ui.StepControls
 
@@ -53,10 +55,11 @@ fun RoutingScreen(
             .fillMaxSize()
             .padding(8.dp)
     ) {
-        // Tarjeta de Control: Origen, Destino, Selector de Modo y Botón Calcular
+        // Tarjeta de Control: Origen, Destino, Selector de Modo y Botón Calcular (zIndex 1f para superponer sobre MapView)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
+                .zIndex(1f)
                 .padding(bottom = 8.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
@@ -195,11 +198,12 @@ fun RoutingScreen(
             }
         }
 
-        // Mapa de la ciudad
+        // Mapa de la ciudad (clipToBounds restringe el MapView al contenedor)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .clipToBounds()
         ) {
             val selectedIds = setOfNotNull(state.originZoneId, state.destinationZoneId) + state.highlightedZoneIds
             val zoneColors = mutableMapOf<Int, Color>()
